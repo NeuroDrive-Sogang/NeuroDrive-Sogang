@@ -67,9 +67,8 @@
 ├── tools/
 │   ├── diag_readonly.sh         # 1단계 진단 (읽기 전용)
 │   ├── import_third_party.sh    # 원본 복사 + MANIFEST.sha256 (원본은 읽기만)
-│   ├── sim_up.sh                # 기존 sim 노드/수신부를 run_clean.sh 와 같은 DDS 설정(도메인 42,
-│   │                            #   ROS_LOCALHOST_ONLY=1)으로 실행. 기존 스크립트를 호출만 함
-│   │                            #   (WSL 기본 셸은 LOCALHOST_ONLY=0 이라 섞이면 서로 발견 못 함)
+│   ├── sim_up.sh                # 수신부(clean_sim/receiver) 실행. ROS 프로세스가 아니다 (§12)
+│   ├── sim_start.sh             # 수신부 + drivers 런치(센서 노드 셋, unity_vesc, vesc_bridge) 를 한 번에
 │   ├── perf_probe.py            # 토픽 주기 + 프로세스별 CPU 스냅샷 (run_clean.sh <p> probe)
 │   ├── bridge_selftest.py       # vesc_bridge 종단 시험: 전용 도메인 77, 하드웨어 없음 (run_clean.sh <p> selftest)
 │   ├── bag_frame.py             # 팀 bag 의 카메라 프레임 1장 → 640x360 PNG (bag 은 읽기 전용, 방향 비교용)
@@ -115,7 +114,7 @@
             ├── bev_calibration.yaml         # 1112 H (값 복사 + 원본 SHA256), 640×360 변환은 코드에서
             ├── car_vesc_driver.yaml         # 팀 vesc_config.yaml 값 (복사)
             ├── car_sllidar.yaml             # T1 UDP 파라미터
-            └── sim_sensors_clean.yaml       # 기존 sim_sensors.yaml 복사본 + 오버라이드 (§6)
+            └── sim_sensors.yaml             # clean_sim 의 sim_joystick / sim_lidar / sim_oak 파라미터 (§12)
 ```
 
 패키지 이름은 모두 `clean_` 접두사로 기존 패키지와 겹치지 않게 했다.
@@ -144,10 +143,10 @@
 ### 3.2 시뮬레이션 (`sim`)
 
 ```text
- Unity(Windows) ⇄ receiver.py ─┬─ sim_lidar    ──/scan
-  (기존 코드, 무수정,           ├─ sim_oak      ──/oak/rgb/image_raw/compressed (1280x720 JPEG)
-   tools/sim_up.sh 가 도메인    ├─ sim_vesc     ──/sensors/core      <== /commands/*
-   42 로 실행)                  └─ sim_joystick ──/joy (Q+E = buttons 8+9)
+ Unity(Windows) ⇄ receiver ─┬─ sim_lidar    ──/scan
+  (전부 clean_sim 의 코드,   ├─ sim_oak      ──/oak/rgb/image_raw/compressed (1280x720 JPEG, Unity 것 그대로)
+   §12. receiver 는 ROS 를   ├─ unity_vesc   ──/sensors/core      <== /commands/*
+   쓰지 않는 프로세스)        └─ sim_joystick ──/joy (Q+E = buttons 8+9)
  drive_core : RosCompressedSource - JPEG 를 저장만 하고 제어 틱에서만 IMREAD_REDUCED_COLOR_2 로 디코드
               (= 640x360, 실차와 같은 픽셀 좌표계: u_1280 = 2·u_640 + 0.5)
  vesc_bridge: 실차와 동일
@@ -660,3 +659,48 @@ sim 통합 (기존 sim 노드 도메인 42 + 팀 bag `drive30s_20260826_193809` 
 실차 기록(2026-11-25)에 모델을 개루프로 돌린 결과와 거기서 나온 조치(스캔의 차체 방향, 주행 기록 기능)는 `docs/JETSON_PORTING.md` 9번.
 
 하지 못한 것: Unity 폐루프(작업 때 Unity 가 꺼져 있었다 → `tools/drive_sim_test.sh`), Jetson 실측, 실제 OAK, GPU 실행, 실제 빨간 신호등에 대한 가드의 반응.
+
+## 12. 시뮬레이션 노드 이식 기록 (2026-12-02, WSL + Unity 6.6 에서 검증)
+
+그때까지 시뮬레이션은 기존 `~/project/F1tenth` 의 수신부(`sim_bridge/receiver.py`)와 센서 노드
+(`f1tenth_sim_sensors`, `f1tenth_sim_joystick`)를 그대로 실행했다. 이것들을 `clean_sim` 으로 옮기고 §1.1, §1.2 에
+맞게 고쳤다. 지금 시뮬레이션은 이 워크스페이스 밖의 코드를 쓰지 않는다. 기존 폴더는 손대지 않았다.
+
+### 12.1 구조
+
+| 폴더 (`src/clean_sim/clean_sim/`) | 무엇 | 기존 코드에서 |
+|---|---|---|
+| `unity_link/` | 수신부와 노드가 같이 쓰는 소켓 규약, 지연·주기 재현 (노드 아님) | `ipc.py`, `common.py` 를 줄여 옮김. `unity_vesc/frame_link.py` 도 여기로 합침 |
+| `receiver/` | Unity 가 접속하는 Socket.IO 서버 (ROS 없음) | `receiver.py`, `sensor_relay.py`, `joystick_relay.py` |
+| `sim_lidar/` | `/scan` | `lidar_node.py`, `lidar_model.py` (계산 파일은 그대로) |
+| `sim_oak/` | `/oak/rgb/image_raw/compressed`, 선택으로 `/oak/imu/data` | `oak_node.py` 를 새로 짧게 씀 |
+| `sim_joystick/` | `/joy` | `node.py`, `input_state.py` (계산 파일은 그대로) |
+| `lane_unet/` | 보존하는 실험 코드 (노드 아님, 실행되지 않음) | `lane_unet.py` 와 모델 그대로 |
+
+옮기지 않은 것: `sim_vesc` (`unity_vesc` 가 대신한다), 가상 OAK 카메라(호모그래피 재투영), 압축 안 한 영상,
+카메라 정보 토픽, 좌표 변환. 이 워크스페이스에 그것을 읽는 노드가 없다.
+
+### 12.2 규칙에 맞추며 바꾼 것
+
+| 규칙 | 기존 | 지금 |
+|---|---|---|
+| 핫 패스에 JSON 없음, 디코드 한 번 (§1.2-1, 4) | 수신부가 영상(base64)과 스캔을 매번 JSON 으로 다시 싸서 넘김. `sim_oak` 는 영상을 풀고 다시 JPEG 로 압축 | 큰 데이터는 JSON 한 줄 뒤에 바이트로 붙여 넘긴다. `sim_oak` 는 영상을 풀지 않는다 |
+| 주기 고정, 일의 양 고정 (§1.2-3) | 노드마다 200 Hz 폴링 타이머 + 센서 시계 타이머 (+ `sim_oak` 는 작업 스레드 풀) | 노드마다 타이머 하나(센서 자체의 시계). 그 틱에서 소켓을 읽는다 |
+| 노드 하나 = 폴더 하나 (§1.1-1) | 한 패키지에 파일이 평평하게, `oak_node.py` 494 줄 | 폴더별 `node.py`(배선) + ROS 없는 파일 + `README.md` |
+| 중복 금지 (§1.1-2) | 소켓 코드가 기존 패키지와 `unity_vesc` 에 따로 | `unity_link/` 한 곳 |
+| 시험은 폴더 이름을 따름 (§1.1-4) | `test_models.py` 하나 | `test/<폴더>/` (clean_sim 56 개) |
+
+### 12.3 시험 결과 (PC: i7-14700HX, WSL2, Unity 6.6 초당 약 21 메시지, 차는 출발 자리에 정지)
+
+| | 기존 노드 | 옮긴 노드 |
+|---|---|---|
+| `/scan` | 21.6 Hz, 도착 시 36.8 ms 지남 | 21.5 Hz, 34.5 ms. 값은 2160 개 전부 같음 (헤더, 세기 포함) |
+| 영상 | 19.5 Hz, 65.2 ms | 19.2 Hz, 65.2 ms. 화소 차이 평균 0.13/255 (다시 압축하지 않아서 생긴 차이, 모델 크기 320×180 에서는 0.08) |
+| `/joy` | 34.9 Hz | 43.7 Hz (기록된 실차 간격의 평균은 46.5 Hz), 값 같음 |
+| `/sensors/core` | 50.0 Hz | 50.0 Hz |
+| CPU (코어 하나의 %) | `sim_oak` 23.2, `sim_lidar` 10.6, `sim_joystick` 3.2, 수신부 3.0 | 2.2, 3.8, 2.2, 3.0 |
+
+교사 주행 한 바퀴(`tools/teach/teach_drive.sh`): 통과. 64 초, 34.8 m, 판단 10.0 회/초, 충돌 0,
+판단 시점에 영상 25 ms·스캔 26 ms 지남. 단위시험 120 개 통과.
+
+`unity_vesc` 는 그대로다 (CPU 13~15 %, 200 Hz 폴링). 다음에 같은 방식으로 줄일 수 있다.

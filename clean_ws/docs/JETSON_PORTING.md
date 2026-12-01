@@ -23,8 +23,13 @@
 ## 2. 옮기기와 첫 확인 (차를 움직이지 않는다)
 
 ```bash
-# PC(WSL) 에서. build/install/log 와 pydeps(기계마다 다시 설치)는 보내지 않는다. models/ (52 MB) 와 wheels/ (28 MB) 는 같이 간다
-rsync -a --exclude build --exclude install --exclude log --exclude .colcon --exclude pydeps --exclude node_modules \
+# PC(WSL) 에서. 실차가 쓰는 것만 보낸다 (2026-12-02 부터): 시뮬레이션 전용 clean_sim 과 sim 도구, PC 전용 도구,
+# 기계마다 다시 만드는 폴더는 보내지 않는다. models/ (52 MB) 와 wheels/ (28 MB) 는 같이 간다. 먼저 -n 을 붙여 목록을 본다.
+# (2026-11-30 의 첫 복사는 워크스페이스 전체를 보냈다: 보드에 clean_sim, tools/teach, tools/model_export 가 남아 있다)
+rsync -a --exclude build --exclude install --exclude log --exclude .colcon --exclude 'pydeps*' --exclude node_modules \
+      --exclude src/clean_sim --exclude 'tools/sim_*' --exclude tools/teach --exclude tools/model_export \
+      --exclude tools/structure_map --exclude tools/dataset --exclude tools/unity_ack_proxy.py --exclude tools/drive_sim_test.sh \
+      --exclude 'sim_*.bat' --exclude src.zip --exclude 'structure_now.tldr*' --exclude __pycache__ --exclude .pytest_cache \
       ~/clean_ws/ <user>@<jetson>:~/clean_ws/
 
 # Jetson 에서

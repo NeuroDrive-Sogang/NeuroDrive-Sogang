@@ -1,4 +1,0 @@
-# Protocol versions match the SocketIOComponent.cs included in this Unity project.
-python-socketio==4.6.1
-python-engineio==3.14.2
-aiohttp==3.14.5

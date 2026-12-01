@@ -9,6 +9,8 @@
 #   tools/install_pydeps.sh --version <v>    another ONNX Runtime version, e.g. 1.19.2 where Python is 3.8
 #   tools/install_pydeps.sh --wheel <file>   an ONNX Runtime wheel you downloaded, e.g. NVIDIA's onnxruntime-gpu for
 #                                            the Jetson (CUDA / TensorRT providers; must match the JetPack version)
+#   tools/install_pydeps.sh --receiver       (PC only) the Socket.IO packages of clean_sim/receiver, into
+#                                            pydeps_receiver/: only the receiver process gets that folder on its path
 #   tools/install_pydeps.sh --plan           only say what would be installed, and from where
 #   tools/install_pydeps.sh --check          what is installed, and which providers it offers
 #
@@ -21,7 +23,16 @@ WHEELS=$CLEAN_WS/wheels
 VERSION=1.23.2          # the version the models in models/ were checked with (tools/model_export)
 ARCH=$(uname -m)
 PY=cp$(/usr/bin/python3 -c 'import sys; print(f"{sys.version_info[0]}{sys.version_info[1]}")')
-usage() { sed -n '2,17p' "$0"; exit 1; }
+RECEIVER_TARGET=$CLEAN_WS/pydeps_receiver
+# the protocol versions of the Unity project's SocketIOComponent
+RECEIVER_PACKAGES=(python-socketio==4.6.1 python-engineio==3.14.2 aiohttp==3.14.5)
+usage() { sed -n '2,19p' "$0"; exit 1; }
+receiver() {
+  echo "[pydeps] the receiver's packages into $RECEIVER_TARGET (from PyPI): ${RECEIVER_PACKAGES[*]}"
+  rm -rf "$RECEIVER_TARGET" && mkdir -p "$RECEIVER_TARGET"
+  /usr/bin/python3 -m pip install --quiet --target "$RECEIVER_TARGET" "${RECEIVER_PACKAGES[@]}" || { echo "[pydeps] pip failed"; exit 1; }
+  PYTHONPATH=$RECEIVER_TARGET /usr/bin/python3 -c 'import aiohttp, engineio, socketio; print("[pydeps] receiver: socketio", socketio.__version__, "engineio", engineio.__version__, "aiohttp", aiohttp.__version__)'
+}
 
 check() {
   PYTHONPATH=$TARGET /usr/bin/python3 - <<'PY'
@@ -45,6 +56,7 @@ runtime="" depthai="" plan=0
 while [ $# -gt 0 ]; do
   case $1 in
     --check) check; exit $? ;;
+    --receiver) receiver; exit $? ;;
     --plan) plan=1 ;;
     --with-depthai) depthai=wanted ;;
     --wheel) [ -n "${2:-}" ] || usage; runtime=$2; shift ;;

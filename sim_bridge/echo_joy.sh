@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-set -eo pipefail
-source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-2}"
-exec ros2 topic echo /joy "$@"

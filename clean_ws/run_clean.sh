@@ -141,7 +141,7 @@ scan_processes() {
       elif [ "$dom" = "$ROS_DOMAIN_ID" ] && [ "$loc" = "$ROS_LOCALHOST_ONLY" ]; then
         verdict=ok; SIM_SEEN=1
       else
-        verdict=BLOCK note="needs ROS_DOMAIN_ID=$ROS_DOMAIN_ID ROS_LOCALHOST_ONLY=$ROS_LOCALHOST_ONLY: stop it, start tools/sim_up.sh nodes"
+        verdict=BLOCK note="needs ROS_DOMAIN_ID=$ROS_DOMAIN_ID ROS_LOCALHOST_ONLY=$ROS_LOCALHOST_ONLY: stop it (tools/sim_start.sh stop), start tools/sim_start.sh"
       fi
     elif [[ $cmd =~ $RE_CLEAN ]]; then
       kind=clean verdict=ok
@@ -222,7 +222,7 @@ run_checks() {   # <mode: report|gate> <needs camera 0|1>
   scan_processes
   [ "$profile" = car ] && device_check "$needs_camera"
   if [ "$profile" = sim ] && [ $SIM_SEEN = 0 ]; then
-    warn 'sim nodes are not running on this domain - start: tools/sim_up.sh receiver ; tools/sim_up.sh nodes'
+    warn 'sim nodes are not running on this domain - start: tools/sim_start.sh'
   fi
   if [ "$mode" = report ]; then
     if [ -f "$CLEAN_WS/src/third_party/MANIFEST.sha256" ]; then

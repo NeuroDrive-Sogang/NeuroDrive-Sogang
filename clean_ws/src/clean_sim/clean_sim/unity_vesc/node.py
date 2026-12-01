@@ -2,10 +2,10 @@
 
 It only passes values through (wiring). The car's response to a duty lives in Unity.
 
-  /commands/motor/duty_cycle, /commands/servo/position  ->  throttle, steering  ->  receiver.py -> Unity
-  Unity forward speed  ->  receiver.py  ->  /sensors/core (speed in ERPM, applied duty, voltage)
+  /commands/motor/duty_cycle, /commands/servo/position  ->  throttle, steering  ->  receiver -> Unity
+  Unity forward speed  ->  receiver  ->  /sensors/core (speed in ERPM, applied duty, voltage)
 
-It replaces the legacy sim_vesc (same socket), so the two must not run together.
+The receiver is clean_sim/receiver; the socket code is unity_link/server.py.
 """
 import os
 import signal
@@ -18,7 +18,7 @@ from std_msgs.msg import Float64
 from vesc_msgs.msg import VescStateStamped
 
 from .command_map import CommandMap
-from .frame_link import FrameLink
+from ..unity_link.server import FrameServer
 
 TACHO_COUNTS_PER_EREV = 6.0
 
@@ -46,7 +46,7 @@ class UnityVesc(Node):
         self.gain = float(gp('speed_to_erpm_gain'))
         self.voltage = float(gp('battery_voltage'))
         self.input_timeout = float(gp('input_timeout_sec'))
-        self.link = FrameLink(str(gp('socket_path')))
+        self.link = FrameServer(str(gp('socket_path')))
         self.speed = 0.0
         self.displacement = 0.0
         self.last_input = None
@@ -71,7 +71,7 @@ class UnityVesc(Node):
         self._send_command(time.monotonic(), only_if_changed=True)
 
     def _send_command(self, now, only_if_changed=False):
-        """receiver.py answers each Unity frame with the last command it holds, so a changed command is
+        """The receiver answers each Unity frame with the last command it holds, so a changed command is
         handed over at once (not one Unity frame later) and repeated on every Unity frame to stay fresh."""
         command = (round(self.map.throttle(now), 5), round(self.map.steering(), 5))
         if only_if_changed and command == self.sent_command:
@@ -82,8 +82,8 @@ class UnityVesc(Node):
 
     def _poll(self):
         now = time.monotonic()
-        for frame in self.link.poll():
-            if not isinstance(frame, dict) or frame.get('type') != 'vesc' or frame.get('vehicle_id') != self.vehicle_id:
+        for frame, _ in self.link.poll():
+            if frame.get('type') != 'vesc' or frame.get('vehicle_id') != self.vehicle_id:
                 continue
             try:
                 velocity = frame['linear_velocity']

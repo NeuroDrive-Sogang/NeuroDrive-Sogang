@@ -226,7 +226,7 @@ Unity 트랙은 0.9 m 정사각 타일(무늬에 차선 두 줄)을 깔아 만�
   (9/22 기록 하나는 20 Hz 인데 2160 개다.) 세 설정 모두 −180…180°, 0.05–40 m 이고, 항상 무효인 방향도 같다 (원시각 −45.9…+45.1°, 30 Hz 에서 546 개).
   정지 시 잡음은 30 Hz 에서도 1 mm 다.
 - sim 설정 (30 Hz 배치): `real_car.json` 의 `lidar_scan_rate_hz` 29.87, `lidar_resolution_deg` 0.1666667 (Unity 가 2161 개를 보낸다),
-  `sim_sensors_clean.yaml` 의 `samples` 2160, `latency_sec` 0.0337, `publish_rate_hz` 29.87.
+  `sim_sensors.yaml` 의 `samples` 2160, `latency_sec` 0.0337, `publish_rate_hz` 29.87.
   Unity 에서 확인 (11/28 한 바퀴): `/scan` 2160 개, 0.16674° 간격, 무효 구간 546 개 (±45.4°), 스탬프 → 도착 34.3 ms.
   남은 차이: 스캔이 초당 약 27 개 (실차 29.9). Unity 프레임 수 때문이다. 40 Hz 배치로 되돌리려면 위 다섯 값을 표의 40 Hz 값으로 바꾼다
 - Unity 장면은 트랙 주변 외에는 비어 있어 대부분의 방향에 반사가 없다 (실제 체육관은 사방이 벽). 센서가 아니라 환경의 차이다.
@@ -285,7 +285,7 @@ Unity 적용 (`Assets/Scripts/RealCar/RealCarCamera.cs`): 차가 서 있을 때 
 
 영상 경로: 기존 `sim_oak` 의 `virtual_oak` (Unity 영상을 실차 시점으로 다시 그림) 는 Unity 카메라가 시야각 60°, 높이 0.18 m, 숙임 6.95° 라고
 가정하는데, ver2 장면의 카메라는 그 뒤 시야각 42°, 높이 0.21 m, 숙임 2° 로 바뀌어 있어 다시 그린 영상의 기하가 틀렸다.
-Unity 카메라를 실차와 같게 했으므로 `sim_sensors_clean.yaml` 은 `camera_mode: unity` (영상 그대로 전달) 를 쓴다.
+Unity 카메라를 실차와 같게 했으므로 `sim_oak` 는 Unity 영상을 그대로 전달한다 (2026-12-02 부터 다른 방식은 없다).
 기존 스택의 `sim_sensors.yaml` 은 `virtual_oak` 그대로다 (수정하지 않음).
 
 가짜 Unity(실차 모델을 그대로 옮긴 것)에 clean `vesc_bridge` 를 연결했을 때 속도 추종:

@@ -57,8 +57,12 @@ tools/install_pydeps.sh              # ONNX Runtime 을 clean_ws/pydeps 에 (dri
 ## Jetson 으로 옮기기
 
 ```bash
-# WSL 에서 (build/install/log 와, 기계마다 다시 설치하는 pydeps 는 보내지 않음). 자세한 순서: docs/JETSON_PORTING.md
-rsync -a --exclude build --exclude install --exclude log --exclude .colcon --exclude pydeps --exclude node_modules \
+# WSL 에서. 실차가 쓰는 것만 보낸다: 시뮬레이션 전용(clean_sim, sim 도구)과 PC 전용 도구, 기계마다 다시 만드는
+# 폴더는 보내지 않는다. 먼저 -n (모의 실행) 을 붙여 목록을 본다. 자세한 순서: docs/JETSON_PORTING.md
+rsync -a --exclude build --exclude install --exclude log --exclude .colcon --exclude 'pydeps*' --exclude node_modules \
+      --exclude src/clean_sim --exclude 'tools/sim_*' --exclude tools/teach --exclude tools/model_export \
+      --exclude tools/structure_map --exclude tools/dataset --exclude tools/unity_ack_proxy.py --exclude tools/drive_sim_test.sh \
+      --exclude 'sim_*.bat' --exclude src.zip --exclude 'structure_now.tldr*' --exclude __pycache__ --exclude .pytest_cache \
       ~/clean_ws/ <user>@<jetson>:~/clean_ws/
 # Jetson 에서
 bash ~/clean_ws/tools/diag_readonly.sh | tee ~/clean_ws/diag_$(hostname)_$(date +%Y%m%d_%H%M%S).txt   # 결과 공유
@@ -110,25 +114,26 @@ tools/drive_session.sh stop                              # 내리고 나서: ./r
 ## 시뮬레이션 (WSL + Unity AutoDRIVE)
 
 ```bash
-tools/sim_up.sh receiver      # 터미널 1: 기존 receiver.py (4566) + unity_ack_proxy.py (Unity 가 붙는 4567). ROS 없음
-tools/sim_up.sh nodes         # 터미널 2: 기존 sim_joystick/lidar/oak/vesc 를 도메인 42 로 (설정: sim_sensors_clean.yaml)
-#                               Unity: Connect, Game 창에서 Q+E = 데드맨
-./run_clean.sh sim drivers    # 터미널 3: vesc_bridge, 기본 arm:=false (sim_vesc 에 실제로 보내려면 arm:=true)
-./run_clean.sh sim camera     # 터미널 4 (선택): JPEG 축소 디코드 시험
-./run_clean.sh sim probe      # 측정
+tools/install_pydeps.sh --receiver   # 처음 한 번: 수신부의 Socket.IO 패키지를 pydeps_receiver/ 에
+tools/sim_start.sh                   # 수신부 + sim_joystick, sim_lidar, sim_oak, unity_vesc, vesc_bridge (arm:=true)
+#                                      Unity: Play, Connect, Game 창에서 Q+E = 데드맨
+./run_clean.sh sim camera            # 다른 터미널 (선택): JPEG 축소 디코드 시험
+./run_clean.sh sim probe             # 측정
+tools/sim_start.sh stop              # 끝내기
 ```
+
+시뮬레이션에 필요한 것은 전부 이 워크스페이스 안에 있다 (`src/clean_sim`, 2026-12-02 부터).
+Unity 와 ROS 사이의 수신부(`clean_sim/receiver`)와 센서 노드 셋(`sim_lidar`, `sim_oak`, `sim_joystick`)은
+기존 `~/project/F1tenth` 의 것을 이 워크스페이스의 구조 규칙에 맞게 옮긴 것이다 (docs/ARCHITECTURE.md §12).
+따로 띄울 때: `tools/sim_up.sh receiver`, 그리고 `./run_clean.sh sim drivers unity_car_model:=true arm:=true`.
 
 ### Unity 실차 모델 (2026-11-25 실측값)
 
-차가 duty 에 반응하는 방식(속도 곡선, 시정수, duty 0 에서의 감속)을 Unity 안에 넣은 방식이다.
+차가 duty 에 반응하는 방식(속도 곡선, 시정수, duty 0 에서의 감속)은 Unity 안에 있다.
 `VehicleController.cs` 에 `Real Car Model` 항목이 추가되어 있다 (원본은 `AutoDRIVE/_clean_ws_backup/`).
-
-1. Unity: F1TENTH 의 Vehicle Controller 에서 `Real Car Model` 을 켜고 `Steering Limit` 을 26.2 로 둔다.
-2. `tools/sim_up.sh receiver`, 그리고 `tools/sim_up.sh nodes` **대신** `tools/sim_up.sh sensors` (sim_vesc 제외).
-3. `./run_clean.sh sim drivers unity_car_model:=true arm:=true` (unity_vesc + vesc_bridge).
-
-`Real Car Model` 을 끄면 예전 방식(`sim_up.sh nodes` + `drivers`)으로 그대로 돌아간다. 둘을 섞으면 안 된다:
-켠 상태에서 sim_vesc 를 쓰거나, 끈 상태에서 unity_vesc 를 쓰면 속도가 틀린다.
+Unity 의 F1TENTH Vehicle Controller 에서 `Real Car Model` 을 켜고 `Steering Limit` 을 26.2 로 둔다.
+`unity_vesc` 는 값을 넘겨주기만 한다. `Real Car Model` 을 끈 예전 방식(`sim_vesc` 가 차의 반응을 계산)은
+이 워크스페이스에서 없앴다.
 
 Unity 없이 배관만 볼 때는 팀 bag 사본을 같은 도메인에 재생한다 (센서 토픽만, `/commands/*` 는 재생하지 않음):
 `./run_clean.sh sim exec ros2 bag play <bag 사본> --loop --topics /scan /sensors/core /oak/rgb/image_raw/compressed`

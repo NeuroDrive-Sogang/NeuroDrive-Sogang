@@ -2,7 +2,8 @@
 # clean_ws isolated build (docs/ARCHITECTURE.md 5.1): only /opt/ros/humble is sourced, only src/ is built.
 #
 #   ./build_clean.sh <car|sim> [extra colcon args, e.g. --packages-select clean_drivers]
-#     car : all packages (third_party vesc_driver needs ros-humble-serial-driver, present on the Jetson)
+#     car : --packages-skip clean_sim (simulation only; it is not copied to the board either).
+#           third_party vesc_driver needs ros-humble-serial-driver, present on the Jetson
 #     sim : --packages-skip vesc_driver sllidar_ros2 (WSL has no serial_driver; both are car-only)
 #
 # Restarts itself under `env -i`; colcon user defaults/mixins are ignored (COLCON_HOME=clean_ws/.colcon).
@@ -37,6 +38,7 @@ case $colcon in "$HOME"/*) ;; *) export PYTHONNOUSERSITE=1 ;; esac
 
 args=(build --base-paths src --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release)
 [ "$profile" = sim ] && args+=(--packages-skip vesc_driver sllidar_ros2)
+[ "$profile" = car ] && args+=(--packages-skip clean_sim)
 cd "$CLEAN_WS" || exit 1
 echo "[clean] build profile=$profile: $colcon ${args[*]} $*"
 "$colcon" "${args[@]}" "$@"

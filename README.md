@@ -4,10 +4,8 @@
 
 | 폴더 | 내용 |
 |---|---|
-| [`clean_ws/`](clean_ws/) | ROS 2 Humble 워크스페이스 (센서 드라이버, VESC 브리지, 주행 노드, 도구) |
+| [`clean_ws/`](clean_ws/) | ROS 2 Humble 워크스페이스 (센서 드라이버, VESC 브리지, 주행 노드, 시뮬레이션 노드, 도구) |
 | [`unity/AutoDRIVE/`](unity/AutoDRIVE/) | Unity 프로젝트 (Unity 6000.6.11f1, HDRP) |
-| [`sim_bridge/`](sim_bridge/) | Unity와 ROS 2를 잇는 수신부 |
-| [`f1tenth_ws/src/`](f1tenth_ws/src/) | 시뮬레이션 센서·조이스틱 노드 |
 | [`docs/SIMULATION_SSD.md`](docs/SIMULATION_SSD.md) | 외장 SSD 한 개에 담아 쓰는 구성 |
 
 ## 1. 받기
@@ -38,6 +36,7 @@ Ubuntu 22.04, ROS 2 Humble.
 
    ```bash
    tools/install_pydeps.sh
+   tools/install_pydeps.sh --receiver
    ```
 
 3. 빌드한다. PC는 `sim`, 실차 보드는 `car`.
@@ -52,37 +51,11 @@ Ubuntu 22.04, ROS 2 Humble.
    ./run_clean.sh sim test
    ```
 
-## 4. 시뮬레이션 브리지
-
-1. 두 폴더를 `~/project/F1tenth`에 둔다.
-
-   ```bash
-   mkdir -p ~/project/F1tenth
-   cp -r NeuroDrive-Sogang/sim_bridge NeuroDrive-Sogang/f1tenth_ws ~/project/F1tenth/
-   cd ~/project/F1tenth
-   ```
-
-2. 수신부의 파이썬 환경을 만든다.
-
-   ```bash
-   python3 -m venv .venv-autodrive-socketio
-   .venv-autodrive-socketio/bin/python -m pip install -r sim_bridge/requirements.txt
-   ```
-
-3. 시뮬레이션 노드를 빌드한다.
-
-   ```bash
-   source /opt/ros/humble/setup.bash
-   source ~/clean_ws/install/local_setup.bash
-   cd f1tenth_ws
-   colcon --log-base log_sim build --base-paths src/f1tenth_sim_joystick src/f1tenth_sim_sensors \
-       --build-base build_sim --install-base install_sim --symlink-install
-   ```
-
-## 5. 실행
+## 4. 실행
 
 1. `~/clean_ws/tools/sim_start.sh`를 실행한다.
 2. Unity에서 Play, Connect(127.0.0.1:4567)를 누른다.
+3. 끝낼 때는 `~/clean_ws/tools/sim_start.sh stop`을 실행한다.
 
 ## 라이선스
 

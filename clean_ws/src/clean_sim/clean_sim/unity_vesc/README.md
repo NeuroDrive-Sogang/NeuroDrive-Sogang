@@ -7,11 +7,10 @@
 |---|---|
 | `node.py` | ROS 배선: 명령 구독, `/sensors/core` 발행, 타이머 |
 | `command_map.py` | duty → 스로틀(= duty ÷ 0.09), 서보 → 조향(−1…+1, + 가 좌) (ROS 없음) |
-| `frame_link.py` | `receiver.py` 와 주고받는 로컬 소켓 (ROS 없음) |
 
 - 입력 토픽: `/commands/motor/duty_cycle`, `/commands/servo/position`
 - 출력 토픽: `/sensors/core` (속도 = Unity 전진 속도 × 4614 ERPM, 적용 duty, 전압). Unity 데이터가 1 초 끊기면 발행을 멈춘다
-- Unity 쪽 연결: `~/.cache/f1tenth-sim/vesc.sock` (기존 `receiver.py` 가 접속). 레거시 `sim_vesc` 와 같은 소켓이라 **둘을 같이 띄우면 안 된다**
+- Unity 쪽 연결: `~/.cache/f1tenth-sim/vesc.sock` (`clean_sim/receiver` 가 접속, 소켓 코드는 `unity_link/server.py`)
 - 파라미터: `clean_bringup/config/sim.yaml` 의 `unity_vesc:` 절
 - 시험: `test/unity_vesc/`
 

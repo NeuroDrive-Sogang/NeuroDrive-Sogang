@@ -3,15 +3,11 @@ clean_ws/build/
 clean_ws/install/
 clean_ws/log/
 clean_ws/pydeps/
+clean_ws/pydeps_receiver/
 clean_ws/tools/model_export/pydeps/
 # leftovers of the working copy that repeat what is here already
 clean_ws/src.zip
 clean_ws/*.bak_*
-# simulation node workspace and the receiver's Python environment: made again on every machine
-f1tenth_ws/build*/
-f1tenth_ws/install*/
-f1tenth_ws/log*/
-.venv-autodrive-socketio/
 __pycache__/
 *.pyc
 .pytest_cache/

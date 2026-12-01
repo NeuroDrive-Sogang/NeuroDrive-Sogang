@@ -1,8 +1,9 @@
 """Driver layer (stage 3). Started by ./run_clean.sh <car|sim> drivers [arg:=value ...]
 
 profile:=car  sllidar_node (third_party) + vesc_driver_node (third_party) + joy_node + vesc_bridge
-profile:=sim  vesc_bridge only - sim_lidar / sim_vesc / sim_joystick / sim_oak come from tools/sim_up.sh nodes
-              unity_car_model:=true adds unity_vesc (use tools/sim_up.sh sensors, which leaves sim_vesc out)
+profile:=sim  vesc_bridge only (a bench without Unity)
+              unity_car_model:=true adds the nodes of clean_sim that stand where the car's drivers stand:
+              unity_vesc, sim_joystick, sim_lidar, sim_oak (Unity reaches them through tools/sim_up.sh receiver)
 
 Arguments: arm:=false|true, max_speed_mps:=<m/s> (default: profile yaml), max_steer_deg:=<deg> (default: profile yaml;
 the wheel angle at full servo, see docs/JETSON_PORTING.md 10), start_lidar / start_vesc /
@@ -59,9 +60,13 @@ def _setup(context):
                                 parameters=[profile_yaml]))
     if profile == 'sim' and _flag(context, 'unity_car_model'):
         # Unity owns the car's response to a duty ("Real car model"); this node only passes values through.
-        # The legacy sim_vesc must not run (start the other sim nodes with tools/sim_up.sh sensors).
         actions.append(Node(package='clean_sim', executable='unity_vesc', name='unity_vesc', output='screen',
                             parameters=[profile_yaml]))
+        # The simulated sensors: the layout, rate and delay of the car's joystick, LiDAR and camera topics.
+        sensors_yaml = os.path.join(config_dir, 'sim_sensors.yaml')
+        for name in ('sim_joystick', 'sim_lidar', 'sim_oak'):
+            actions.append(Node(package='clean_sim', executable=name, name=name, output='screen',
+                                parameters=[sensors_yaml]))
     # no log file of its own (its lines still go to the launch): a control loop must not wait on the disk
     actions.append(Node(package='clean_drivers', executable='vesc_bridge', name='vesc_bridge', output='screen',
                         parameters=[profile_yaml, overrides], ros_arguments=['--disable-external-lib-logs']))
