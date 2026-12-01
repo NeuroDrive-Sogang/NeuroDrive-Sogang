@@ -1,0 +1,17 @@
+# ROS 2 workspace: made again on every machine (build_clean.sh, tools/install_pydeps.sh)
+clean_ws/build/
+clean_ws/install/
+clean_ws/log/
+clean_ws/pydeps/
+clean_ws/tools/model_export/pydeps/
+# leftovers of the working copy that repeat what is here already
+clean_ws/src.zip
+clean_ws/*.bak_*
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Unity: made by the Editor (the project's own .gitignore covers Library, Temp, Logs, *.csproj, *.sln, ...)
+unity/AutoDRIVE/[Uu]ser[Ss]ettings/
+unity/AutoDRIVE/[Rr]ecordings/
+.vs/

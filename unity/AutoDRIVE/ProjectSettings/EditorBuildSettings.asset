@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV.unity
+    guid: 3aaff73a5b9959c47a2050c8fc5b43ca
+  - enabled: 0
+    path: Assets/Scenes/RZR - XR.unity
+    guid: c2523d663d211df49b15f5861b19163f
+  - enabled: 0
+    path: Assets/Scenes/RZR - Scaled Forest - Deployment.unity
+    guid: 432f72345461f54439797638f9641afd
+  - enabled: 0
+    path: Assets/Scenes/Tiny Town.unity
+    guid: d1eda36d89de2e74683d16a408457842
+  - enabled: 0
+    path: Assets/Scenes/Testing School.unity
+    guid: ea27ada31fefc474eb8fd1d33740ae33
+  - enabled: 0
+    path: Assets/Scenes/RZR - AEB - HPC.unity
+    guid: a2de632a4b4104549abc77eea157502b
+  - enabled: 0
+    path: Assets/Scenes/RZR - SRS.unity
+    guid: 2aa2237ae4a18184485ecca77aa871e8
+  - enabled: 0
+    path: Assets/Scenes/RZR - TN1-ORT.unity
+    guid: 9109ec5b5f6bda94bab8db2a1e2526f8
+  - enabled: 0
+    path: Assets/Scenes/Multi-Agent Tiny Town.unity
+    guid: ae8f686a4a876aa449a99222240f3eec
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH.unity
+    guid: 0a21737613f801d49901ad46861283fb
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH - Parallel MARL.unity
+    guid: ea227c9f72ae7a540ac13024b56ea712
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH - Sim Racing.unity
+    guid: e30612369b62ff04788784d98b992760
+  - enabled: 0
+    path: Assets/Scenes/Intersection School.unity
+    guid: f6270ad0e02ed604991217a2d9b3b883
+  - enabled: 0
+    path: Assets/Scenes/Husky - New.unity
+    guid: e7ac7ff0036642149ad9007b61e03f5c
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - CBF.unity
+    guid: 25f2cc16ce5f91347b5ee7dd2396c99c
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Tiny Town.unity
+    guid: b07ed931d0a9fa845ba32367ea021c88
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - New.unity
+    guid: 5a324a8c9f4625b42bdc1c37368c9b35
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Greensward.unity
+    guid: f7dcaf932745a624cbd1d0695bf4059e
+  - enabled: 0
+    path: Assets/Scenes/City.unity
+    guid: 6e7aa7b2babe23a49914e4f8069f6e2d
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH - Digital Twin MARL.unity
+    guid: 730a2690f99ed8641baa6d6f604fa20d
+  - enabled: 0
+    path: Assets/Scenes/Intersection School - Digital Twin MARL.unity
+    guid: 7fe2f9a516404d64d89777efcff181a0
+  - enabled: 0
+    path: Assets/Scenes/Intersection School - Parallel MARL.unity
+    guid: a3e5bde8688ce7a4aad14d070aee6dc0
+  - enabled: 0
+    path: Assets/Scenes/Deformable Terrain.unity
+    guid: 36cb1f12fc1e6f94da87e1a99f26d621
+  - enabled: 0
+    path: Assets/Scenes/Driving School.unity
+    guid: e5c2f35289a765644992215f8b16a367
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH - MARL.unity
+    guid: a1088cb57b03cd549b1853931f0dc930
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - PID.unity
+    guid: f774dbd65ebe6074bb7cff6ecd8bb663
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE.unity
+    guid: 128be259bd46cae4da5098b09841bef0
+  - enabled: 0
+    path: Assets/Scenes/Husky.unity
+    guid: 8370e97a87733a44cb28cff0d11d1475
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV - AEB - AVLDC.unity
+    guid: e97a9881e0f59b049afb7dae75ed4b68
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV - VP.unity
+    guid: 7dc1ad2bccdd36d4ab83aa52eef04edb
+  - enabled: 0
+    path: Assets/Scenes/Parking School.unity
+    guid: f521e682a18811b45aa48330922bf6e4
+  - enabled: 0
+    path: Assets/Scenes/RZR - Multi-Camera.unity
+    guid: c61d14c6148961a4c83f7f970a3b6073
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV - AEB - HPC.unity
+    guid: a377f1c32158a4e49aab5a43e9a344c8
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV - XR.unity
+    guid: 8324bae75fd7ce64ba8880200395aad7
+  - enabled: 0
+    path: Assets/Scenes/RZR - VSR.unity
+    guid: 58d82ea1ebd3499459043b334015825e
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Data Collection.unity
+    guid: 045890df00cd1ea4cb1010d672021a69
+  - enabled: 0
+    path: Assets/Scenes/VSR - Multi-Camera Data Recording.unity
+    guid: 9b44e16b9e7797b4abdfa1971b0b529e
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - LIDAR Test.unity
+    guid: ff1afea9eb61e7e4b98bf855975bec3b
+  - enabled: 0
+    path: Assets/Scenes/RZR - Dirt Road.unity
+    guid: 8fd1b739f7a8997479c0fae39becda18
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Greensward - SRS.unity
+    guid: 897553e271ff6014cafcf0b6248c381e
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Greensward with Obstacles.unity
+    guid: 874525c92adaf4045ad1950ca3c3aa26
+  - enabled: 0
+    path: Assets/Scenes/Hunter SE - Greensward Variable Friction.unity
+    guid: 162b9d98b4310904083f33c6c0e5a0cb
+  - enabled: 0
+    path: Assets/Scenes/Husky - Custom Terrain.unity
+    guid: 47fe6a65750bc2946a46ccaf66cbdc58
+  - enabled: 0
+    path: Assets/Scenes/VSR - RZR Convoy Data Collectrion.unity
+    guid: 6ee3f53d71131de4b8302227218b08cc
+  - enabled: 0
+    path: Assets/Scenes/F1TENTH - Sim Racing - H2H.unity
+    guid: cdb1ecd0f1af78547852ad9f6c2e7d75
+  - enabled: 0
+    path: Assets/Scenes/RoboRacer - Sim Racing.unity
+    guid: 0e285b79e7d98d64886622fb63d89fb1
+  - enabled: 0
+    path: Assets/Scenes/RoboRacer - Sim Racing - Explore.unity
+    guid: 37e88b97a924bf345ace64c95f6b7da7
+  - enabled: 0
+    path: Assets/Scenes/RoboRacer - Variable Friction.unity
+    guid: 5edb9d5103ffbc54fb2cfb9902a5590d
+  - enabled: 0
+    path: Assets/Scenes/OpenCAV - CU-ICAR 3DGS - LLM.unity
+    guid: 8b7d6d763260bcb489978048ff50d171
+  - enabled: 0
+    path: Assets/Scenes/Nigel - Tiny Town - Alto University.unity
+    guid: ccb14009881747e40946dc80d304207c
+  - enabled: 0
+    path: Assets/Scenes/RZR - Plane - Variable Friction - Data Collection.unity
+    guid: 8b4bb1296e780594abdf3a7cfd846c20
+  - enabled: 0
+    path: Assets/Scenes/Nigel - Variable Friction.unity
+    guid: f0d90bf647a833144b66cd6e6ed8f3f2
+  - enabled: 0
+    path: Assets/Scenes/RZR - TN1-ORT 3DGS.unity
+    guid: 464fa745d61b56b4db2ff674f3eed4c0
+  - enabled: 1
+    path: Assets/Scenes/Auto_Project_F1TENTH/F1TENTH_Simulation ver2.unity
+    guid: a3b0a7cc0c332ca4dbcc0b583e9bb65e
+  m_configObjects:
+    Unity.XR.Oculus.Settings: {fileID: 11400000, guid: aa9f1dccb27d10b45a01eba82df6fd1e, type: 2}
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
+    com.unity.input.settings: {fileID: 11400000, guid: cf88cfca7bdc7db43bac73e82e21f56f, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c36ad154ed0f055488e6b0be18f3b26a, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 2d742d93ac557d74bb520cce12f43112, type: 2}
